@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050b14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<title>JARVIS 2.0</title>
+<style>
+:root{color-scheme:dark;--blue:#54dfff;--muted:#83a9bc}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 50% 42%,#102c43 0,#071522 38%,#03070d 78%);color:#e8faff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100svh;overflow:hidden}
+.app{min-height:100svh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom);max-width:620px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 2px 8px}
+.brand{letter-spacing:4px;font-size:17px;font-weight:700}.brand span{color:var(--blue)}.status{font-size:10px;letter-spacing:2px;color:#71cde5}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:22px}
+.eyebrow{font-size:10px;letter-spacing:4px;color:var(--muted);margin-bottom:22px}
+.reactor-wrap{width:min(72vw,310px);aspect-ratio:1;display:grid;place-items:center;position:relative;margin-bottom:28px}
+.ring{position:absolute;inset:0;border:1px solid #3bcfff55;border-radius:50%;box-shadow:0 0 32px #20bfff22,inset 0 0 32px #20bfff18;animation:spin 18s linear infinite}
+.ring:before,.ring:after{content:"";position:absolute;border:1px dashed #55dfff66;border-radius:50%;inset:13px}.ring:after{inset:28px;border-style:solid;border-color:#55dfff33;animation:spin 12s linear infinite reverse}
+.core{width:43%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#eaffff 0,#6beaff 9%,#0d86b5 24%,#062b4a 48%,#020b16 70%);border:2px solid #9af2ff;box-shadow:0 0 18px #45dfff,0 0 55px #168bc9,inset 0 0 22px #a4f5ff;position:relative}
+.core:after{content:"";position:absolute;inset:-13px;border:1px solid #56dfff99;border-radius:50%;clip-path:polygon(0 0,100% 0,100% 42%,0 42%,0 58%,100% 58%,100% 100%,0 100%)}
+.core b{font-size:11px;letter-spacing:2px;color:#eaffff;text-shadow:0 0 8px white}
+.reactor-wrap.active .core{animation:pulse 1.2s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{50%{transform:scale(1.07);filter:brightness(1.4)}}
+h1{font-size:28px;letter-spacing:5px;margin:0 0 8px}.sub{color:#8bb3c7;font-size:13px;min-height:20px}
+.controls{display:flex;align-items:center;gap:13px;margin-top:28px}
+.mic{width:76px;height:76px;border-radius:50%;border:1px solid #7deaff;background:linear-gradient(145deg,#123e59,#061421);color:#c8faff;font-size:25px;box-shadow:0 0 24px #22bde955,inset 0 0 18px #36cfff22}
+.mic:active{transform:scale(.96)}.small{border:1px solid #32647b;background:#0a1b29;color:#a9d9e9;border-radius:15px;padding:12px 14px;font-size:12px}
+.panel{border:1px solid #1e536b;background:#061421dd;border-radius:18px;padding:14px;margin:0 0 18px}
+select{width:100%;background:#0b2030;color:#dffaff;border:1px solid #24566d;border-radius:10px;padding:12px;font-size:14px}
+footer{text-align:center;color:#54798d;font-size:10px;letter-spacing:2px;padding:8px 0 18px}
+</style>
+</head>
+<body><div class="app">
+<header><div class="brand">JARVIS <span>2.0</span></div><div class="status" id="topStatus">● ONLINE UI</div></header>
+<main>
+<div class="eyebrow">PERSONAL AI INTERFACE</div>
+<div class="reactor-wrap" id="reactor"><div class="ring"></div><div class="core"><b>J.A.R.V.I.S</b></div></div>
+<h1 id="name">JARVIS</h1><div class="sub" id="message">Assalomu alaykum. Men tayyorman.</div>
+<div class="controls"><button class="small" id="speakBtn" aria-label="Ovozni yoqish">🔊 OVOZ</button><button class="mic" id="micBtn" aria-label="Gapirish">🎙</button><button class="small" id="stopBtn">■ STOP</button></div>
+</main>
+<div class="panel"><div class="eyebrow" style="margin:0 0 10px">AI SHAXSIYATINI TANLANG</div><select id="persona"><option>JARVIS</option><option>FRIDAY</option><option>ULTRON</option><option>MAYA</option><option>VENOM</option></select></div>
+<footer>AZAMJON EDITION · SYSTEM INITIALIZED</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);let voiceOn=true,recognition=null;
+const intros={JARVIS:"Assalomu alaykum. Men JARVIS. Sizga qanday yordam beray?",FRIDAY:"Salom. FRIDAY tizimi ishga tayyor.",ULTRON:"ULTRON tizimi ishga tushdi.",MAYA:"Salom. MAYA sizni tinglayapti.",VENOM:"VENOM rejimi faollashtirildi."};
+function say(t){if(!voiceOn||!("speechSynthesis"in window))return;speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang="uz-UZ";u.rate=.94;speechSynthesis.speak(u)}
+function setMessage(t,active=false){$("message").textContent=t;$("reactor").classList.toggle("active",active)}
+$("persona").onchange=()=>{$("name").textContent=$("persona").value;setMessage(intros[$("persona").value]);say(intros[$("persona").value])};
+$("speakBtn").onclick=()=>{voiceOn=!voiceOn;$("speakBtn").textContent=voiceOn?"🔊 OVOZ":"🔇 OVOZ";if(!voiceOn)speechSynthesis.cancel();else say("Ovozli javob yoqildi")};
+$("stopBtn").onclick=()=>{if("speechSynthesis"in window)speechSynthesis.cancel();if(recognition)recognition.stop();setMessage("Kutish rejimi.")};
+$("micBtn").onclick=()=>{
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){setMessage("Bu brauzerda ovoz tanish qo‘llanmasligi mumkin. Safari sozlamalarini tekshiring.");return}
+ recognition=new SR();recognition.lang="uz-UZ";recognition.interimResults=false;recognition.maxAlternatives=1;
+ recognition.onstart=()=>setMessage("TINGLAYAPMAN...",true);
+ recognition.onresult=e=>{let q=e.results[0][0].transcript;setMessage("Siz: "+q);let reply="Buyrug‘ingizni qabul qildim. Hozircha demo rejimidaman. Haqiqiy AI ulanishini keyingi bosqichda qo‘shamiz.";if(/salom|assalom/i.test(q))reply="Va alaykum assalom! Sizga qanday yordam beray?";else if(/isming/i.test(q))reply="Mening ismim "+$("persona").value+".";else if(/vaqt/i.test(q))reply="Hozirgi vaqt: "+new Date().toLocaleTimeString("uz-UZ");setMessage(reply);say(reply)};
+ recognition.onerror=()=>setMessage("Mikrofon ishlamadi. Ruxsatni tekshiring.");
+ recognition.onend=()=>$("reactor").classList.remove("active");recognition.start();
+};
+if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script></body></html>
